@@ -57,7 +57,10 @@ func main() {
 	})
 	V1router.HandleFunc("POST /user", apicfg.UserHandler)
 	V1router.HandleFunc("GET /user", apicfg.middlewareAuth(apicfg.getUserHandler))
+	V1router.HandleFunc("POST /feed", apicfg.middlewareAuth(apicfg.FeedHandler))
+	V1router.HandleFunc("GET /feed", apicfg.GetFeedHandler)
 
+	V1router.HandleFunc("POST /feed_follows", apicfg.middlewareAuth(apicfg.CreateFeedFollowHandler))
 	// Mounting Router
 	Router.Mount("/api/v1", V1router)
 

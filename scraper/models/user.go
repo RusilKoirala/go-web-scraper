@@ -45,3 +45,30 @@ func DbfeedToFeed(dbFeed database.Feed) Feed {
 		UserID:    dbFeed.UserID,
 	}
 }
+
+func DbfeedsToFeeds(dbFeed []database.Feed) []Feed {
+	feeds := []Feed{}
+	for _, dbFeed := range dbFeed {
+		feeds = append(feeds, DbfeedToFeed(dbFeed))
+	}
+
+	return feeds
+}
+
+type FeedFollows struct {
+	ID        uuid.UUID `json:"id"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	FeedID    uuid.UUID `json:"feed_id"`
+	UserID    uuid.UUID `json:"user_id"`
+}
+
+func DbfeedFollowstofeedFollows(dbFeedFollow database.FeedFollow) FeedFollows {
+	return FeedFollows{
+		ID:        dbFeedFollow.ID,
+		CreatedAt: dbFeedFollow.CreatedAt,
+		UpdatedAt: dbFeedFollow.UpdatedAt,
+		FeedID:    dbFeedFollow.FeedID,
+		UserID:    dbFeedFollow.UserID,
+	}
+}

@@ -43,3 +43,13 @@ func (apiCfg *apiConfig) FeedHandler(w http.ResponseWriter, r *http.Request, use
 	}
 	utils.RespondJSON(w, 201, models.DbfeedToFeed(feed))
 }
+
+func (apiCfg *apiConfig) GetFeedHandler(w http.ResponseWriter, r *http.Request) {
+	feeds, err := apiCfg.DB.Getfeeds(r.Context())
+	if err != nil {
+		log.Println(err.Error())
+		utils.RespondError(w, http.StatusInternalServerError, err)
+		return
+	}
+	utils.RespondJSON(w, 200, models.DbfeedsToFeeds(feeds))
+}
