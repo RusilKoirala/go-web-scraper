@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 
@@ -63,6 +64,9 @@ func main() {
 	V1router.HandleFunc("POST /feed_follows", apicfg.middlewareAuth(apicfg.CreateFeedFollowHandler))
 	V1router.HandleFunc("GET /feed_follows", apicfg.middlewareAuth(apicfg.GetFeedFollow))
 	V1router.HandleFunc("DELETE /feed_follows", apicfg.middlewareAuth(apicfg.DeleteFeedFollow))
+
+	V1router.HandleFunc("GET /posts", apicfg.GetPostsHandler)
+
 	// Mounting Router
 	Router.Mount("/api/v1", V1router)
 
@@ -71,6 +75,13 @@ func main() {
 		Handler: Router,
 		Addr:    ":" + port,
 	}
+
+	// Queue: buffer up to 1000 RSS items, 3 DB writer workers, 100ms between writes
+	postQueue := NewPostQueue(1000)
+	postQueue.StartWorkers(queries, 3, 100*time.Millisecond)
+
+	// Start background scraper (10 concurrent feeds, every 60s)
+	go StartScrapping(queries, postQueue, 10, 60*time.Second)
 
 	log.Printf("Server is running on http://localhost:%s", port)
 	// Listening
