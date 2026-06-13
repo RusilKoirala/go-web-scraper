@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/rusilkoirala/go-web-scraper/internal/auth"
 	"github.com/rusilkoirala/go-web-scraper/internal/database"
 	"github.com/rusilkoirala/go-web-scraper/scraper/models"
 	"github.com/rusilkoirala/go-web-scraper/scraper/utils"
@@ -41,16 +40,6 @@ func (apiCfg *apiConfig) UserHandler(w http.ResponseWriter, r *http.Request) {
 	utils.RespondJSON(w, 200, models.Dbusertouser(user))
 }
 
-func (apiConfig *apiConfig) getUserHandler(w http.ResponseWriter, r *http.Request) {
-	apiKey, err := auth.GetAPIKey(r)
-	if err != nil {
-		utils.RespondError(w, http.StatusBadRequest, err)
-		return
-	}
-	iduser, err := apiConfig.DB.GetUserByAPIKey(r.Context(), apiKey)
-	if err != nil {
-		utils.RespondError(w, http.StatusBadRequest, err)
-		return
-	}
-	utils.RespondJSON(w, 200, iduser)
+func (apiConfig *apiConfig) getUserHandler(w http.ResponseWriter, r *http.Request, user database.User) {
+	utils.RespondJSON(w, 200, models.Dbusertouser(user))
 }

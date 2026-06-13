@@ -47,18 +47,19 @@ func (q *Queries) Createuser(ctx context.Context, arg CreateuserParams) (User, e
 
 const getUserByAPIKey = `-- name: GetUserByAPIKey :one
 
-SELECT  id, name FROM users 
+SELECT id, created_at, updated_at, name, api_key FROM users
 WHERE api_key = $1
 `
 
-type GetUserByAPIKeyRow struct {
-	ID   uuid.UUID
-	Name string
-}
-
-func (q *Queries) GetUserByAPIKey(ctx context.Context, apiKey string) (GetUserByAPIKeyRow, error) {
+func (q *Queries) GetUserByAPIKey(ctx context.Context, apiKey string) (User, error) {
 	row := q.db.QueryRowContext(ctx, getUserByAPIKey, apiKey)
-	var i GetUserByAPIKeyRow
-	err := row.Scan(&i.ID, &i.Name)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Name,
+		&i.ApiKey,
+	)
 	return i, err
 }

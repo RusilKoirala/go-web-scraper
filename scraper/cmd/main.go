@@ -56,7 +56,7 @@ func main() {
 		utils.RespondJSON(w, 200, "Hi")
 	})
 	V1router.HandleFunc("POST /user", apicfg.UserHandler)
-	V1router.HandleFunc("GET /user", apicfg.getUserHandler)
+	V1router.HandleFunc("GET /user", apicfg.middlewareAuth(apicfg.getUserHandler))
 
 	// Mounting Router
 	Router.Mount("/api/v1", V1router)

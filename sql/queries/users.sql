@@ -7,5 +7,5 @@ RETURNING *;
 
 -- name: GetUserByAPIKey :one
 
-SELECT  id, name FROM users 
+SELECT id, created_at, updated_at, name, api_key FROM users
 WHERE api_key = $1;
