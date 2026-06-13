@@ -41,3 +41,48 @@ func (apiCfg *apiConfig) CreateFeedFollowHandler(w http.ResponseWriter, r *http.
 	}
 	utils.RespondJSON(w, 201, models.DbfeedFollowstofeedFollows(feed))
 }
+
+func (apiCfg *apiConfig) GetFeedFollow(w http.ResponseWriter, r *http.Request, user database.User) {
+
+	feeds, err := apiCfg.DB.GetFeedFollow(r.Context(), user.ID)
+	if err != nil {
+		log.Println(err.Error())
+		utils.RespondError(w, http.StatusInternalServerError, err)
+		return
+	}
+	utils.RespondJSON(w, 200, models.DbfeedFollowsToFeedFollowsrange(feeds))
+
+}
+
+func (apiCfg apiConfig) DeleteFeedFollow(w http.ResponseWriter, r *http.Request, user database.User) {
+	type parameters struct {
+		ID uuid.UUID `json:"id"`
+	}
+	decoder := json.NewDecoder(r.Body)
+
+	param := parameters{}
+
+	err := decoder.Decode(&param)
+	if err != nil {
+		log.Println(err.Error())
+		utils.RespondError(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	err = apiCfg.DB.DeleteFeedFollow(r.Context(), database.DeleteFeedFollowParams{
+		ID:     param.ID,
+		UserID: user.ID,
+	})
+
+	if err != nil {
+		log.Println(err.Error())
+		utils.RespondError(w, http.StatusInternalServerError, err)
+		return
+	}
+	utils.RespondJSON(w, 200, struct {
+		Message string `json:"message"`
+	}{
+		Message: "Unfollowed",
+	})
+
+}
